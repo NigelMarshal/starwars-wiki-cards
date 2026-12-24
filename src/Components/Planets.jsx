@@ -1,24 +1,26 @@
-import React, { useState } from "react";
-import { usePaginatedQuery } from "react-query";
+import { useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Planet from "./Planet";
 
-const fetchPlanets = async (key, page) => {
+const fetchPlanets = async (page) => {
   const res = await fetch(`https://swapi.dev/api/planets/?page=${page}`);
+  if (!res.ok) throw new Error(`SWAPI answered ${res.status}`);
   return res.json();
 };
 
 const Planets = () => {
   const [page, setPage] = useState(1);
-  const { resolvedData, latestData, status } = usePaginatedQuery(
-    ["planets", page],
-    fetchPlanets
-  );
+  const { data, status, isPlaceholderData } = useQuery({
+    queryKey: ["planets", page],
+    queryFn: () => fetchPlanets(page),
+    placeholderData: keepPreviousData,
+  });
 
   return (
     <div>
       <h2>Planets</h2>
 
-      {status === "loading" && <div>Loading data</div>}
+      {status === "pending" && <div>Loading data</div>}
 
       {status === "error" && <div>Error fetching data</div>}
 
@@ -32,17 +34,13 @@ const Planets = () => {
           </button>
           <span>{page}</span>
           <button
-            onClick={() =>
-              setPage((old) =>
-                !latestData || !latestData.next ? old : old + 1
-              )
-            }
-            disabled={!latestData || !latestData.next}
+            onClick={() => setPage((old) => old + 1)}
+            disabled={isPlaceholderData || !data.next}
           >
             Next page
           </button>
           <div>
-            {resolvedData.results.map((planet) => (
+            {data.results.map((planet) => (
               <Planet key={planet.name} planet={planet} />
             ))}
           </div>

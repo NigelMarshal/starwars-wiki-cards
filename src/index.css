@@ -6,12 +6,13 @@ body {
   text-align: center;
 }
 .App {
-  width: 960px;
+  max-width: 960px;
   margin: 0 auto;
+  padding: 0 16px;
 }
 h1 {
   color: #ffff57;
-  font-size: 4em;
+  font-size: min(4em, 16vw);
   letter-spacing: 2px;
 }
 button {

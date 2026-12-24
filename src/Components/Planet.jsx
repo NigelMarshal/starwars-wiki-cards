@@ -1,5 +1,3 @@
-import React from "react";
-
 const Planet = ({ planet }) => {
   return (
     <div className="card">
